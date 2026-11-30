@@ -16,16 +16,19 @@ const WINDOWS: Record<string, number> = {
 
 export const register: Register = (on, options) => {
   const WINDOW_MS = (WINDOWS[String(options?.window)] ?? 60) * 60 * 1000
-  let lastTurnAt = 0
   let running = false
-
-  on('turn.start', async ($, e, next) => {
-    lastTurnAt = await $.clock.now()
-    return next(e)
-  })
 
   on('session.start', async ($, e, next) => {
     const result = await next(e)
+
+    // This session's own row (id, last activity, pin state), or undefined if the app won't say.
+    const readSelf = async (): Promise<Row | undefined> => {
+      const res = await $.mcp.call('ccd_session_mgmt', 'get_session', { session_id: 'self' })
+      const block = res.content.find(b => b.type === 'text') as { text?: string } | undefined
+      if (res.isError || !block?.text?.trim().startsWith('{')) return undefined
+      const row = JSON.parse(block.text) as Row
+      return row.sessionId ? row : undefined
+    }
 
     const tick = async () => {
       if (running) return
@@ -40,25 +43,26 @@ export const register: Register = (on, options) => {
         const block = res.content.find(b => b.type === 'text') as { text?: string } | undefined
         if (res.isError || !block?.text?.trim().startsWith('[')) return
         const rows = JSON.parse(block.text) as Row[]
+        // list_sessions leaves out the session it runs in; read that one too, so it is
+        // pinned, tracked in `managed` and unpinned by the same rules as every other.
+        const self = await readSelf()
+        if (self && !rows.some(r => r.sessionId === self.sessionId)) rows.push(self)
         const managed = new Set((await $.store.get(MANAGED)) as string[] | undefined)
 
         for (const s of rows) {
           if (s.isArchived) continue
           const at = s.lastActivityAt ? Date.parse(s.lastActivityAt) : 0
           const recent = now - at < WINDOW_MS
+          const target = s.sessionId === self?.sessionId ? 'self' : s.sessionId
           if (recent && !s.pinned) {
-            await $.mcp.call('ccd_sidebar', 'set_pinned', { session_id: s.sessionId, pinned: true })
+            await $.mcp.call('ccd_sidebar', 'set_pinned', { session_id: target, pinned: true })
             managed.add(s.sessionId)
           } else if (!recent && s.pinned && managed.has(s.sessionId)) {
-            await $.mcp.call('ccd_sidebar', 'set_pinned', { session_id: s.sessionId, pinned: false })
+            await $.mcp.call('ccd_sidebar', 'set_pinned', { session_id: target, pinned: false })
             managed.delete(s.sessionId)
           } else if (!s.pinned) {
             managed.delete(s.sessionId) // the person unpinned it; forget it
           }
-        }
-        // list_sessions leaves out the session it runs in: pin this one while it is in use.
-        if (now - lastTurnAt < WINDOW_MS) {
-          await $.mcp.call('ccd_sidebar', 'set_pinned', { session_id: 'self', pinned: true })
         }
         await $.store.set(MANAGED, [...managed])
       } catch (err) {
