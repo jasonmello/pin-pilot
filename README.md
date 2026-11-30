@@ -44,6 +44,7 @@ Pin Pilot is a small code module (`hooks/register.ts`) that runs inside each Cla
 | When | Tool it calls | What for |
 |---|---|---|
 | A few seconds after a session opens, then every 5 minutes | `ccd_session_mgmt` → `list_sessions` (the 20 most recent sessions) | Read each session's id, last-activity time and pin state |
+| Each run | `ccd_session_mgmt` → `get_session` for its own session only | Read the same fields for the session it runs in, which the list leaves out |
 | When a session became recent | `ccd_sidebar` → `set_pinned` with `pinned: true` | Pin it |
 | When a session it pinned went quiet | `ccd_sidebar` → `set_pinned` with `pinned: false` | Unpin it |
 
@@ -118,6 +119,7 @@ O Pin Pilot é um pequeno módulo de código (`hooks/register.ts`) que roda dent
 | Quando | Ferramenta | Para quê |
 |---|---|---|
 | Alguns segundos depois de abrir uma conversa, e depois a cada 5 minutos | `ccd_session_mgmt` → `list_sessions` (as 20 conversas mais recentes) | Ler o id, o horário da última atividade e se está fixada |
+| A cada rodada | `ccd_session_mgmt` → `get_session` só da própria conversa | Ler os mesmos campos da conversa onde ele roda, que a lista deixa de fora |
 | Quando uma conversa fica recente | `ccd_sidebar` → `set_pinned` com `pinned: true` | Fixar |
 | Quando uma conversa que ele fixou fica parada | `ccd_sidebar` → `set_pinned` com `pinned: false` | Desafixar |
 

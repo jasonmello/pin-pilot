@@ -7,6 +7,7 @@
 - 2026-11-20 — **Apache-2.0 license with a NOTICE**, for the widest reach while keeping credit to the author in redistributions.
 - 2026-11-20 — **English first, then pt-BR** in README, docs, commits and PRs.
 - 2026-11-20 — **GitHub is the distribution channel; not submitted to the official directory.** The directory accepts mods (hooks `modules`) and scripts only from Verified organizations, and Pin Pilot is a mod by nature. The README discloses every tool it calls and that it sends nothing, and has no download-and-run commands, so it is ready if that rule changes.
+- 2026-11-30 — **The session Pin Pilot runs in follows the same rules as the rest.** It used to pin itself without adding its id to `managed`, so every session worked in stayed pinned forever. It now reads its own row with `get_session` and pins, tracks and unpins it like any other.
 
 ## Português
 
