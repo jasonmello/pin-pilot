@@ -31,7 +31,7 @@ Think of it as a "recent" shelf that tidies itself up.
 Every 5 minutes, Pin Pilot looks at your sessions:
 
 - A session with activity in the last hour (you choose the window) gets **pinned**.
-- A session **Pin Pilot pinned** that has gone quiet gets **unpinned**.
+- A session **Pin Pilot pinned** gets **unpinned** once it has gone quiet. Every pin stays at least one full window (1 hour by default), counted from when it was pinned, so it never vanishes right after appearing.
 - Sessions **you** pinned by hand are never touched. Pin a session yourself to keep it at the top for good.
 - Unpin one of its pins and Pin Pilot lets it be until you use that session again.
 
@@ -49,7 +49,7 @@ Pin Pilot is a small code module (`hooks/register.ts`) that runs inside each Cla
 | When a session it pinned went quiet | `ccd_sidebar` → `set_pinned` with `pinned: false` | Unpin it |
 
 - **Reads:** only those fields from the session list. It never opens your conversations, files or code.
-- **Keeps:** the ids of the sessions it pinned and the time of its last run, in the plugin's own local store, so it never unpins what you pinned.
+- **Keeps:** the ids of the sessions it pinned, when it pinned each one, and the time of its last run, in the plugin's own local store, so it never unpins what you pinned.
 - **Sends:** nothing. No network calls, no telemetry, no AI model, no tokens. The two tools above are the desktop app's own local functions, the same ones a right-click "Pin" uses.
 
 ## Install
@@ -106,7 +106,7 @@ Pense nele como uma prateleira de "recentes" que se arruma sozinha.
 A cada 5 minutos, o Pin Pilot olha suas conversas:
 
 - Conversa com atividade na última hora (você escolhe a janela) é **fixada**.
-- Conversa que **o Pin Pilot fixou** e ficou parada é **desafixada**.
+- Conversa que **o Pin Pilot fixou** é **desafixada** quando fica parada. Toda conversa fixada fica no topo por pelo menos uma janela inteira (1 hora por padrão), contada a partir de quando foi fixada, então ela nunca some logo depois de aparecer.
 - O que **você** fixou à mão nunca é mexido. Fixe uma conversa você mesmo para ela ficar no topo de vez.
 - Desafixou uma conversa que ele fixou? Ele deixa quieta até você voltar a usá-la.
 
@@ -124,7 +124,7 @@ O Pin Pilot é um pequeno módulo de código (`hooks/register.ts`) que roda dent
 | Quando uma conversa que ele fixou fica parada | `ccd_sidebar` → `set_pinned` com `pinned: false` | Desafixar |
 
 - **Lê:** só esses campos da lista de conversas. Nunca abre suas conversas, arquivos ou código.
-- **Guarda:** os ids das conversas que ele fixou e o horário da última rodada, no armazenamento local do próprio plugin, para nunca desafixar o que você fixou.
+- **Guarda:** os ids das conversas que ele fixou, quando fixou cada uma e o horário da última rodada, no armazenamento local do próprio plugin, para nunca desafixar o que você fixou.
 - **Envia:** nada. Sem rede, sem telemetria, sem modelo de IA, sem tokens. As duas ferramentas acima são funções locais do próprio app, as mesmas do "Fixar" no botão direito.
 
 ### Instalar
