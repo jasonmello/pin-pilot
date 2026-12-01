@@ -1,6 +1,6 @@
 {
   "name": "pin-pilot",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Keeps the Claude Code sessions you are working on pinned at the top of the desktop app's sidebar, and unpins them when they go quiet.",
   "author": {
     "name": "Jason Mello",
